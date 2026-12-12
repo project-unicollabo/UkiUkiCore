@@ -27,13 +27,12 @@
  *     Tachi       A1 (PF0)   A2 (PF1)   A3 (PF2)   D17 (PF3)  -
  *     Tsurugi     A0 (PF0)   A1 (PF1)   A2 (PF2)   A3 (PF3)   -
  *     UkiUkiduino A0 (PF0)   A1 (PF1)   A2 (PF2)   A3 (PF3)   -
- *     Pony        A1 (PF0)   A2 (PF1)   A3 (PF2)   D17 (PF3)  -
+ *     Pony        D32 (PF0)  A1 (PF1)   A2 (PF2)   A3 (PF3)   -
  *   (Tachi: CustomLogic1's OUT = D17 is the on-board LED_BUILTIN, active-LOW,
  *    with no header pin; use setOutput()/addOutput() for an external signal.)
- *   (UkiUkiduino Pony: CustomLogic1's OUT = D17 (PF3) is the LED_BUILTIN state
- *    pin, which is not connected to anything on the board - the full-color
- *    LED does NOT follow it. read() and interrupts work; use setOutput()/
- *    addOutput() to bring the result out on a header pin.)
+ *   (UkiUkiduino Pony: CustomLogic1's IN0 = D32 is the on-board button
+ *    BTN_BUILTIN, which has no header pin and an external pull-down:
+ *    pressed = HIGH.)
  *
  * The result can also be sent to the event-output pins - setOutput()/
  * addOutput() take care of the event system for you. These pins are FIXED
