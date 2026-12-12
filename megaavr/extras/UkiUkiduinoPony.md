@@ -10,7 +10,7 @@ MCU・クロック・USB・書き込み方式・オンボード LED / ボタン�
 旧称は「UkiUkiduino ProMicro」/「UkiUkimicro」です。  
 
 このページは UkiUkiduino Pony 専用のドキュメントです。コア全体の概要・インストール・共通 API は [README](../../README.md) を参照してください。  
-**状態: 製造中(基板 Rev.0.2)** 到着後に実機確認を行います。回路図・基板データは [hardware/UkiUkiduinoPony](../../hardware/UkiUkiduinoPony) にあります。  
+**状態: 製造準備中(基板 Rev.0.2)** 基板の到着後に実機確認を行います。回路図・基板データは [hardware/UkiUkiduinoPony](../../hardware/UkiUkiduinoPony) にあります。  
 
 ---
 
@@ -21,11 +21,12 @@ MCU・クロック・USB・書き込み方式・オンボード LED / ボタン�
 | フォームファクタ | Pro Micro 互換(35.0 × 17.8 mm、12 ピン × 2 列、USB-C 側に 2 mm 延長) |
 | MCU / クロック / USB | UkiUkiduino と同一(AVR64DU32、内蔵 24 MHz、USB 2.0 FS) |
 | 電源 | USB-C(5 V)または **VIN ピン**(ダイオード + 5 V LDO)。I/O は 5 V |
-| オンボード LED | フルカラー LED(WS2812B、`LED_BUILTIN` = D17)、電源 LED(白) |
+| オンボード LED | フルカラー LED(WS2812B、`LED_BUILTIN` = **D13**)、RX / TX LED(D17 / D30、負論理)、電源 LED(白) |
 | オンボードボタン | `BTN_BUILTIN` = **D32**(押下 = HIGH) |
 | 書き込み | USB ブートローダー / UPDI(4 ピン UPDI ヘッダ: RESET / +5V / GND / UPDI) |
 
-> Pro Micro にある TX / RX LED は搭載していません(該当ピンはフルカラー LED とボタンに使用)。  
+> Pro Micro と同じ RX / TX LED(D17 / D30)を搭載し、USB シリアルの送受信で点灯します。  
+> `LED_BUILTIN` は Uno 形の UkiUkiduino と同じ **D13**(HIGH で点灯)です。  
 > ヘッダの並びは Pro Micro と同じで、RAW の位置が **VIN**、VCC の位置が **+5V** です。
 
 
@@ -33,7 +34,7 @@ MCU・クロック・USB・書き込み方式・オンボード LED / ボタン�
 
 ## ピンマッピング
 
-Pro Micro(SparkFun / ATmega32U4)と同じ番号付けです。D11〜D13 は存在しません。  
+Pro Micro(SparkFun / ATmega32U4)と同じ番号付けです。D11 / D12 は存在しません。  
 A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ A6〜A19 を兼ねます(A4 / A5 はありません)。  
 
 | ピン名 | MCU | 別名 | ADC ch | 主な機能 |
@@ -53,17 +54,17 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 | D15 | PD6 | A18 | AIN6 | **SCK**(SPI) / TX(Serial2) |
 | D16 | PD4 | A19 | AIN4 | PWM / **MOSI**(SPI) |
 | A0 | PD7 | D18 | AIN7 | **A0** / SPI ハードウェア SS / RX(Serial2) / VREFA |
-| A1 | PF0 | D19 | AIN16 | **A1** / CCL(LUT3-IN0) |
-| A2 | PF1 | D20 | AIN17 | **A2** / CCL(LUT3-IN1) |
-| A3 | PF2 | D21 | AIN18 | **A3** / CCL(LUT3-IN2) / EVOUTF |
-| D17 | PF3 | A20 | AIN19 | **LED_BUILTIN**(フルカラー LED の状態ピン。物理ピンなし・基板上は未接続) |
-| D32 | PA1 | — | — | **BTN_BUILTIN**(物理ピンなし) / CCL(LUT0-IN1) |
-| — | PA0 | — | — | フルカラー LED のデータ線(Dn 番号なし。D17 への書き込みに連動) |
+| A1 | PF1 | D19 | AIN17 | **A1** / CCL(LUT3-IN1) |
+| A2 | PF2 | D20 | AIN18 | **A2** / CCL(LUT3-IN2) / EVOUTF |
+| A3 | PF3 | D21 | AIN19 | **A3** / CCL(LUT3-OUT) |
+| D13 | PF5 | — | — | **LED_BUILTIN**(フルカラー LED の状態ピン。物理ピンなし・基板上は未接続) |
+| D17 | PA0 | — | — | **LED_BUILTIN_RX**(RX LED、負論理、物理ピンなし) |
+| D30 | PA1 | — | — | **LED_BUILTIN_TX**(TX LED、負論理、物理ピンなし) |
+| D32 | PF0 | — | — | **BTN_BUILTIN**(物理ピンなし) / CCL(LUT3-IN0) |
+| — | PF4 | — | — | フルカラー LED のデータ線(Dn 番号なし。D13 への書き込みに連動) |
 
-> MCU の PF4 / PF5 は基板上で未接続です(Dn 番号なし)。  
-> TX / RX LED が無いため `D30` / `D31`・`LED_BUILTIN_TX` / `LED_BUILTIN_RX` は定義されません。  
-> `TXLED0` / `TXLED1` / `RXLED0` / `RXLED1` / `TX_RX_LED_INIT` は、Pro Micro 用スケッチがそのまま  
-> コンパイルできるよう「何もしないマクロ」として用意してあります。  
+> D17(RX LED)/ D30(TX LED)は Pro Micro と同じ番号・同じ負論理(LOW で点灯)です。D31 はありません。  
+> `TXLED0` / `TXLED1` / `RXLED0` / `RXLED1` / `TX_RX_LED_INIT` も Pro Micro と同じ意味で使えます。  
 
 > **D3 / D4 / D7 の PWM は択一**です(UkiUkiduino の D3 / D4 / D7 と同じ仕組み)。  
 > 最後に `analogWrite()` したピンが出口になり、`tone()` 実行中は 3 本とも停止します。  
@@ -72,11 +73,11 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 > **Pro Micro に AREF 専用ピンはありません。** 外部基準電圧を使う場合は A0(PD7 = VREFA)に入力し、  
 > その間 A0 / SPI SS / Serial2 RX は使えません。  
 >  
-> オンボード LED は D17 への digitalWrite に連動します。D17(PF3)自体はどこにも配線されていない  
-> 「状態ピン」で、コアがその出力値を読み取ってフルカラー LED(データ線 PA0)へ送信します。  
+> オンボード LED は D13 への digitalWrite に連動します。D13(PF5)自体はどこにも配線されていない  
+> 「状態ピン」で、コアがその出力値を読み取ってフルカラー LED(データ線 PF4)へ送信します。  
 >  
-> CustomLogic の第 2 ユニット(CustomLogic1 = LUT3)は入力が A1 / A2 / A3 で、出力(D17)はヘッダに  
-> 出ていません。結果をピンに出すには `setOutput()` でイベント出力ピン(D8 / D9 / A3)を指定してください。  
+> CustomLogic の第 2 ユニット(CustomLogic1 = LUT3)は IN0 がオンボードボタン(D32)、IN1 / IN2 が  
+> A1 / A2、出力が A3 です。  
 
 ---
 
@@ -84,7 +85,7 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 
 | オブジェクト | 実体 | ピン | 備考 |
 |--------------|------|------|------|
-| `Serial` | USB CDC | USB-C | シリアルモニタ(仮想 COM) |
+| `Serial` | USB CDC | USB-C | シリアルモニタ(仮想 COM)。送受信で TX / RX LED が点灯 |
 | `Serial1` | USART0 | D0(RX) / D1(TX) | Pro Micro 互換ハードウェア UART |
 | `Serial2` | USART1 | A0(RX) / D15(TX) | 追加 UART。SPI の SCK / SS と共用(排他) |
 
@@ -171,7 +172,9 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 
 | 部品 | 接続 | 用途 |
 |------|------|------|
-| **LED_BUILTIN** | D17(Active-HIGH) | ユーザー用フルカラー LED(WS2812B) |
+| **LED_BUILTIN** | **D13**(Active-HIGH) | ユーザー用フルカラー LED(WS2812B) |
+| **LED_BUILTIN_RX** | D17(Active-LOW) | USB シリアル受信表示(RX LED、赤) |
+| **LED_BUILTIN_TX** | D30(Active-LOW) | USB シリアル送信表示(TX LED、赤) |
 | 電源 LED | +5V | 通電表示(白) |
 | **BTN_BUILTIN** | **D32**(Push-HIGH) | ユーザー用ボタン |
 | リセット | RESET | ボタン(ダブルタップでブートローダ) |
@@ -180,7 +183,14 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 > ブートローダ DFU 時の黄色ブレス点灯は UkiUkiduino と同一です。  
 > UkiUkiduino ライブラリのサンプル(BLEDColorCycle 等)はそのまま動作します。  
 >  
-> フルカラー LED のデータ線(PA0)とボタン(PA1 = D32)は Uno 形の UkiUkiduino と同じ MCU ピンです。  
+> `LED_BUILTIN`(D13)と `BTN_BUILTIN`(D32)の番号は Uno 形の UkiUkiduino と共通です。  
+>  
+> **RX / TX LED** の動作は Wazamono Tachi(および ATmega32U4 の Pro Micro / Leonardo)と同じです。  
+> USB シリアル(`Serial`)でデータを受信すると RX LED、送信すると TX LED が点灯し、最後の送受信から  
+> 約 100 ms 後に消灯します(通信が続いている間は点灯したまま)。ケーブルを抜く・PC がスリープする  
+> などで USB バスが止まったときは、その時点で消灯します。Serial1 / Serial2 の通信では点灯しません。  
+> スケッチから `digitalWrite(LED_BUILTIN_RX, LOW)` や `TXLED1` で直接点灯させることもできますが、  
+> USB 通信中は自動点灯・消灯と重なります。  
 
 
 ---
@@ -199,8 +209,10 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
   多くのスケッチは無改変で動きます。  
 - `A6`〜`A10` は Pro Micro と同じ物理ピン(D4 / D6 / D8 / D9 / D10)を指します。  
 - ボード判定は `#if defined(ARDUINO_AVR_UKIUKIDUINO_PONY)` を使ってください。  
-- TX / RX LED はありません。`TXLED1` などのマクロは何もしません(コンパイルは通ります)。`LED_BUILTIN_TX` / `LED_BUILTIN_RX` を  
-  直接使うスケッチは、その部分を削除するか `LED_BUILTIN` に置き換えてください。  
+- RX / TX LED は Pro Micro と同じ D17 / D30(負論理)で、`LED_BUILTIN_RX` / `LED_BUILTIN_TX`、  
+  `RXLED0` / `RXLED1` / `TXLED0` / `TXLED1` / `TX_RX_LED_INIT` もそのまま使えます。  
+- Pro Micro には無いユーザー LED があり、`LED_BUILTIN` は D13 です(Pro Micro のボード定義では  
+  `LED_BUILTIN` = 17 = RX LED)。Blink などのスケッチはフルカラー LED が点滅します。  
 - RAW ピンは VIN(5 V LDO の入力)です。Pro Micro と同様に 5 V より高い電圧を入力できます(「電源」を参照)。  
 - 32U4 特有のレジスタ操作・`USBCON` の直接操作は動作しません。  
 
@@ -217,8 +229,9 @@ A0〜A3 は D18〜D21 を兼ね、その他のデジタルピンはアナログ 
 | USB 電源スイッチ | WCH CH213K | 理想ダイオード / 電流制限 |
 | VIN 入力ダイオード | B5819W | ショットキー(逆接続保護) |
 | 5 V レギュレータ | SPX3819M5-L-5-0 | LDO、SOT-23-5、最大 500 mA |
-| フルカラー LED | XINGLIGHT XL-5050RGBC-WS2812B | 5050 SMD、GRB 順、データ線 PA0(330 Ω 直列) |
-| 電源 LED | KT-0603W(白) | 5 V から 5.1 kΩ |
+| フルカラー LED | XINGLIGHT XL-5050RGBC-WS2812B | 5050 SMD、GRB 順、データ線 PF4(330 Ω 直列) |
+| RX / TX LED | 0603 LED(赤) ×2 | 5 V から 2.2 kΩ、PA0 / PA1(負論理) |
+| 電源 LED | KT-0603W(白) | 5 V から 10 kΩ |
 | ボタン | TS-1088-AR02016 ×2 | RESET / BTN_BUILTIN(5.1 kΩ プルダウン) |
 | 基板 | 35.0 × 17.78 mm、1.2 mm 厚 | 市販 USB-C 版 Pro Micro と同寸 |
 

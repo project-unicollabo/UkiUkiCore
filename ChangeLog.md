@@ -8,8 +8,8 @@ UkiUkiduino（Uno R3 互換）/ UkiUkiduino Pony（Pro Micro 互換）のため�
 
 ## 未リリース — UkiUkiduino Pony（旧 UkiUkimicro）への改名と基板 Rev.0.2 対応
 
-Pro Micro 互換機の製品名が **UkiUkiduino Pony** に決まり、基板 Rev.0.2 でオンボード LED・
-ボタンまわりのピン割り当てと電源構成が変わったため、variant・ブートローダー・ドキュメントを
+Pro Micro 互換機の製品名が **UkiUkiduino Pony** に決まり、基板 Rev.0.2 でオンボード LED の
+番号と電源構成が変わったため、variant・ブートローダー・ドキュメントを
 合わせて更新しました。ヘッダに出ているピン（D0〜D16、A0）の番号と機能は変わりません。
 
 ### 破壊的変更
@@ -24,23 +24,28 @@ Pro Micro 互換機の製品名が **UkiUkiduino Pony** に決まり、基板 Re
   - ブートローダー `usbcdcboot_ukiukimicro.hex` → `usbcdcboot_ukiukiduinopony.hex`
   - USB 製品名 "UkiUkimicro" → "UkiUkiduino Pony"（ブートローダーは "UkiUkiduino Pony Bootloader"）。
     VID:PID は変更なし（0x1209:0x000E / 0x000D、テスト用 PID）。
-- **UkiUkiduino Pony のピン割り当てを基板 Rev.0.2 に合わせて変更**（旧基板とは互換がありません）。
-  - `A1` / `A2` / `A3`（D19 / D20 / D21）: PF1 / PF2 / PF3 → **PF0 / PF1 / PF2**
-  - `BTN_BUILTIN`（D32）: PF0 → **PA1**（UkiUkiduino と同じ MCU ピン）
-  - フルカラー LED のデータ線: PF4 → **PA0**（UkiUkiduino と同じ MCU ピン）
-  - `LED_BUILTIN`（D17）の状態ピン: PF5 → **PF3**（基板上は未接続。`A20` としても参照可）
-  - イベント出力 EVOUTF（PF2）: A2 → **A3**
-  - **TX / RX LED を廃止**: `D30` / `D31`、`LED_BUILTIN_TX` / `LED_BUILTIN_RX` は無くなりました。
-    `TXLED0` / `TXLED1` / `RXLED0` / `RXLED1` / `TX_RX_LED_INIT` は何もしないマクロとして残ります。
-  - 欠番は D11〜D13 と D25〜D31。MCU の PF4 / PF5 は未接続（Dn 番号なし）。
-  - CustomLogic1（LUT3）の入力は A1 / A2 / A3、出力（D17）はヘッダに出ていません。
+- **UkiUkiduino Pony のオンボード LED の番号を基板 Rev.0.2 に合わせて変更**
+  （v0.0.5 の UkiUkimicro とは互換がありません）。
+  - `LED_BUILTIN`: D17 → **D13**（UkiUkiduino と同じ番号。HIGH で点灯。状態ピンは PF5 のまま、
+    基板上は未接続）
+  - RX LED `LED_BUILTIN_RX`: D31（PA1） → **D17（PA0）**
+  - TX LED `LED_BUILTIN_TX`: D30（PA0） → **D30（PA1）**
+  - RX = 17 / TX = 30 は Pro Micro および Wazamono Tachi と同じ番号です。D31 は無くなりました。
+    `TXLED0` / `TXLED1` / `RXLED0` / `RXLED1` / `TX_RX_LED_INIT` も新しいピンを指します。
+  - 欠番は D11 / D12、D22〜D29、D31。
+  - `A1`〜`A3`（PF1〜PF3）、`BTN_BUILTIN`（D32 = PF0）、フルカラー LED のデータ線（PF4）、
+    EVOUTF（A2）、CustomLogic1 のピン（IN0 = D32、IN1 / IN2 = A1 / A2、OUT = A3）は
+    v0.0.5 から変わりません。
 
 ### ボード
 
 - **UkiUkiduino Pony 基板 Rev.0.2**: MCU は VQFN パッケージ（AVR64DU32-I/RXB）。
   Pro Micro の RAW にあたるピンが **VIN** になり、ショットキーダイオード + 5 V LDO
   （SPX3819M5-L-5-0）経由で給電できます。VCC にあたるピンは +5V です。
-- ブートローダー `usbcdcboot_ukiukiduinopony.hex` を再ビルド（LED データ線 PA0、新しい製品名）。
+- **RX / TX LED の動作を Wazamono Tachi と同じ仕様に統一**。USB シリアルの送受信で約 100 ms
+  点灯する動作に加え、バスのサスペンド時（ケーブル抜去・ホストのスリープ）に点灯中の LED を
+  消灯するようになりました。LED の直列抵抗は 2.2 kΩ です。
+- ブートローダー `usbcdcboot_ukiukiduinopony.hex` を再ビルド（新しい製品名。LED データ線は PF4 のまま）。
   `usbcdcboot_ukiukiduino.hex` は変更ありません。
 
 ### アナログ
@@ -81,7 +86,8 @@ WazamonoCore の修正・追加を取り込みました（4fa7dcb8 / cd6915fc / 
   送信リングを破棄し、EP3 に積んだパケットを取り下げます。RESUME またはバスリセットで再開し、
   DTR はホストのスリープをまたいで保持するので、開いたままのシリアルモニタは PC の復帰後も
   そのまま使えます。診断用に `usbCdcSuspended()` と、variant 用の weak フック
-  `usb_cdc_on_bus_suspend()` を追加（UkiUkiduino / Pony は TX/RX LED が無いので未使用）。
+  `usb_cdc_on_bus_suspend()` を追加（UkiUkiduino Pony が RX / TX LED の消灯に使用。
+  UkiUkiduino は未使用）。
 
 ### ツール
 
