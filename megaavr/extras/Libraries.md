@@ -46,7 +46,7 @@ The low-level PluggableUSB HID transport (`HID_`) on which HID-Project is built.
 [SPI readme](../libraries/SPI/README.md) The standard SPI master API on SPI0. Each Wazamono board fixes its SPI pin assignment to match the silkscreen (Tsurugi: the Uno's D11–D13 positions), so there is no need to call `swap()` in sketches (and you should not).
 
 ### Wire
-[Wire readme](../libraries/Wire/README.md) TWI master/slave (dual mode supported). In addition to the full standard API it supports general-call reception, a second address, and an address mask. **The internal pull-ups are not enabled automatically** — call `Wire.usePullups()` if your bus has no pull-up resistors (fitting real resistors is the proper solution).
+[Wire readme](../libraries/Wire/README.md) TWI master/slave (dual mode supported). In addition to the full standard API it supports general-call reception, a second address, and an address mask. **`Wire.begin()` turns on the internal pull-ups of SDA / SCL and `Wire.end()` turns them off again** (the behaviour of the official Arduino AVR core). They are weak (about 20 kΩ): fit real resistors for long wiring, many devices or 400 kHz. To run without them, call `digitalWrite(SDA, LOW); digitalWrite(SCL, LOW);` after `Wire.begin()`.
 
 ### SD
 [SD readme](../libraries/SD/README.adoc) The standard Arduino SD card library (FAT16/FAT32 over SPI). 7 examples included.

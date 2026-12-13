@@ -44,7 +44,7 @@ It can be set to automaticallty check the flash and compare it to a checksum sto
 ## Hardware design
 
 ### Make sure I2C always has appropriate pullups
-Internal pullups are not sufficient. See the description of UsePulluops() in the [Wire Documentation](../libraries/Wire/README.md).
+The internal pullups (which `Wire.begin()` turns on in UkiUkiCore) are weak and not sufficient for long wiring, many devices or 400 kHz. See "Pullups and logic levels" in the [Wire Documentation](../libraries/Wire/README.md).
 
 ### Read the errarta FIRST
 As in, before you're tripping over them and it's gating development or inconveniencing users.

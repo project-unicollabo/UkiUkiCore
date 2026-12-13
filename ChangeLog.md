@@ -89,6 +89,25 @@ WazamonoCore の修正・追加を取り込みました（4fa7dcb8 / cd6915fc / 
   `usb_cdc_on_bus_suspend()` を追加（UkiUkiduino Pony が RX / TX LED の消灯に使用。
   UkiUkiduino は未使用）。
 
+### Wire(I2C)
+
+WazamonoCore の変更を取り込みました（f7839fe7 / 87de0139）。UkiUkiduino・UkiUkiduino Pony の両方に適用されます。
+
+- **`Wire.begin()`（ホスト・クライアントとも）で SDA / SCL の内蔵プルアップが有効になり、
+  `Wire.end()` で解除されるようになりました**。Arduino 公式 AVR コア（Uno R3 / Pro Micro）と同じ動作です。
+  これまでは `Wire.usePullups()` を呼ばない限り無効でした（DxCore の動作）。対象ピンは
+  UkiUkiduino が A4 / A5、UkiUkiduino Pony が D2 / D3 で、どちらの基板にもプルアップ抵抗はありません。
+  ボードオプションやマクロはありません。`Wire.usePullups()` は残してあり、呼ぶ必要はなくなりました。
+- **無効にする方法** は Uno R3 と同じです。`Wire.begin()` の後で
+  `digitalWrite(SDA, LOW); digitalWrite(SCL, LOW);`（または `pinConfigure(SDA, PIN_PULLUP_OFF)`）を
+  実行します。3.3 V にプルアップされたバスへ接続する場合などに使ってください。
+- 内蔵プルアップは弱い（約 20 kΩ）ため、配線が長い・デバイスが多い・400 kHz で使う場合は
+  従来どおり外付けのプルアップ抵抗が必要です。
+- `libraries/Wire`: `twi_pins.c` のピン検索を `TWIx_usePullups()` と新しい `TWIx_releasePullups()` で
+  共通化し、`Wire.cpp` の `begin()` / `endMaster()` / `endSlave()` / `enableDualMode()` から呼びます。
+- ドキュメント: `UkiUkiduino.md` / `UkiUkiduinoPony.md` の I2C の項、`libraries/Wire/README.md`、
+  `Libraries.md`、`Ref_Robust.md`。
+
 ### ツール
 
 - **書き込みツールの定義名を `avrdude` から `wzavrdude` に変更**（`platform.txt`、`boards.txt`、
