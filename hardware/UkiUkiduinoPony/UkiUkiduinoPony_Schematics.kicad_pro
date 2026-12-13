@@ -40,8 +40,8 @@
         "other_text_upright": false,
         "pads": {
           "drill": 0.0,
-          "height": 1.07,
-          "width": 0.532
+          "height": 0.64,
+          "width": 0.54
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
@@ -81,7 +81,12 @@
           "width": 0.2
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "courtyards_overlap|128856100|105715360|90a81b7c-6096-4322-841c-cf4575a04e1f|a49efcd6-94a6-4f8e-950a-c8e92e2b5133",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -167,7 +172,7 @@
         "min_track_width": 0.15,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.5,
-        "solder_mask_to_copper_clearance": 0.0,
+        "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
       "teardrop_options": [
@@ -698,13 +703,13 @@
         "uuid": "bdf45d2b-676e-44cb-9e4c-792388006e69"
       }
     ],
-    "used_designators": "",
+    "used_designators": "D5-6,R11-12",
     "variants": []
   },
   "sheets": [
     [
       "bdf45d2b-676e-44cb-9e4c-792388006e69",
-      "UkiUkiduinoPony"
+      "UkiUkiduinoPony_Schematics"
     ]
   ],
   "text_variables": {},
